@@ -1,0 +1,46 @@
+This is BibTeX, Version 0.99d (TeX Live 2024)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: example_paper.aux
+The style file: icml2018.bst
+Database file #1: example_paper.bib
+You've used 6 entries,
+            2773 wiz_defined-function locations,
+            628 strings with 6200 characters,
+and the built_in function-call counts, 3135 in all, are:
+= -- 255
+> -- 232
+< -- 4
++ -- 78
+- -- 72
+* -- 262
+:= -- 487
+add.period$ -- 22
+call.type$ -- 6
+change.case$ -- 42
+chr.to.int$ -- 6
+cite$ -- 12
+duplicate$ -- 140
+empty$ -- 240
+format.name$ -- 78
+if$ -- 654
+int.to.chr$ -- 1
+int.to.str$ -- 1
+missing$ -- 5
+newline$ -- 40
+num.names$ -- 24
+pop$ -- 98
+preamble$ -- 1
+purify$ -- 36
+quote$ -- 0
+skip$ -- 104
+stack$ -- 0
+substring$ -- 36
+swap$ -- 21
+text.length$ -- 3
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 66
+warning$ -- 0
+while$ -- 21
+width$ -- 0
+write$ -- 88

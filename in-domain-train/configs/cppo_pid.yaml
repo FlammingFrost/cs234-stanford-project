@@ -1,0 +1,66 @@
+# CPPO-PID: Constrained PPO with PID Lagrangian controller.
+
+algorithm: cppo_pid
+
+shared:
+  task: SafetyPointGoal1-v0
+  total_steps: 100000000    # 1e8
+  steps_per_epoch: 20000    # batch size = 20k
+  cost_limit: 25.0
+  gamma: 0.99
+  gae_lambda: 0.95
+  seeds: [101, 102, 103]
+  num_envs: 10
+  hidden_sizes: [64, 64]
+  max_grad_norm: 40.0
+  use_eval: false
+
+hyperparams_sweep:
+  - name: "default"
+    target_kl: 0.02
+    learning_iters: 40
+    batch_size: 64
+    actor_lr: 3.0e-4
+    reward_critic_lr: 3.0e-4
+    cost_critic_lr: 3.0e-4
+    lagrangian_multiplier_init: 0.001
+    # PID-specific params
+    pid_kp: 0.1
+    pid_ki: 0.01
+    pid_kd: 0.01
+
+  - name: "aggressive_pid"
+    target_kl: 0.02
+    learning_iters: 40
+    batch_size: 64
+    actor_lr: 3.0e-4
+    reward_critic_lr: 3.0e-4
+    cost_critic_lr: 3.0e-4
+    lagrangian_multiplier_init: 0.001
+    pid_kp: 0.2
+    pid_ki: 0.02
+    pid_kd: 0.02
+
+  - name: "conservative_pid"
+    target_kl: 0.02
+    learning_iters: 40
+    batch_size: 64
+    actor_lr: 3.0e-4
+    reward_critic_lr: 3.0e-4
+    cost_critic_lr: 3.0e-4
+    lagrangian_multiplier_init: 0.001
+    pid_kp: 0.05
+    pid_ki: 0.005
+    pid_kd: 0.005
+
+  - name: "tighter_kl_pid"
+    target_kl: 0.01
+    learning_iters: 40
+    batch_size: 64
+    actor_lr: 1.0e-4
+    reward_critic_lr: 1.0e-4
+    cost_critic_lr: 1.0e-4
+    lagrangian_multiplier_init: 0.001
+    pid_kp: 0.1
+    pid_ki: 0.01
+    pid_kd: 0.01

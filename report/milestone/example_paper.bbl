@@ -1,0 +1,40 @@
+\begin{thebibliography}{6}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Achiam et~al.(2017)Achiam, Held, Tamar, and Abbeel]{achiam2017constrained}
+Achiam, J., Held, D., Tamar, A., and Abbeel, P.
+\newblock Constrained policy optimization.
+\newblock In \emph{Proceedings of the 34th International Conference on Machine Learning (ICML 2017)}, volume~70 of \emph{Proceedings of Machine Learning Research}, pp.\  22--31. PMLR, 2017.
+
+\bibitem[Ji et~al.(2023)Ji, Zhang, Zhou, Pan, Huang, Sun, Geng, Zhong, Dai, and Yang]{ji2023safetygymnasium}
+Ji, J., Zhang, B., Zhou, J., Pan, X., Huang, W., Sun, R., Geng, Y., Zhong, Y., Dai, J., and Yang, Y.
+\newblock Safety-gymnasium: A unified safe reinforcement learning benchmark.
+\newblock In \emph{Advances in Neural Information Processing Systems 36 (NeurIPS 2023)}, 2023.
+\newblock Datasets and Benchmarks Track.
+
+\bibitem[{PKU-Alignment}(2023)]{safepo}
+{PKU-Alignment}.
+\newblock {Safe Policy Optimization (SafePO)}.
+\newblock \url{https://github.com/PKU-Alignment/SafePO}, 2023.
+\newblock Benchmark algorithm library for safety-constrained reinforcement learning.
+
+\bibitem[Ray et~al.(2019)Ray, Achiam, and Amodei]{ray2019benchmarking}
+Ray, A., Achiam, J., and Amodei, D.
+\newblock Benchmarking safe exploration in deep reinforcement learning.
+\newblock \emph{arXiv preprint arXiv:1910.01708}, 2019.
+
+\bibitem[Stooke et~al.(2020)Stooke, Achiam, and Abbeel]{stooke2020responsive}
+Stooke, A., Achiam, J., and Abbeel, P.
+\newblock Responsive safety in reinforcement learning by {PID} lagrangian methods.
+\newblock In \emph{Proceedings of the 37th International Conference on Machine Learning (ICML 2020)}, volume 119 of \emph{Proceedings of Machine Learning Research}. PMLR, 2020.
+
+\bibitem[Zubia et~al.(2025)Zubia, Sim{\~a}o, and Jansen]{zubia2025robust}
+Zubia, M., Sim{\~a}o, T.~D., and Jansen, N.
+\newblock Robust transfer of safety-constrained reinforcement learning agents.
+\newblock In \emph{The Thirteenth International Conference on Learning Representations (ICLR 2025)}, 2025.
+
+\end{thebibliography}

@@ -1,0 +1,141 @@
+%%%%%%%% ICML 2018 EXAMPLE LATEX SUBMISSION FILE %%%%%%%%%%%%%%%%%
+
+\documentclass{article}
+
+% Recommended, but optional, packages for figures and better typesetting:
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{subfigure}
+\usepackage{booktabs} % for professional tables
+\usepackage{url} % for URLs in bibliography
+\usepackage{amsmath} % for \text command and math environments
+\usepackage{amssymb} % for \mathbb command
+
+% hyperref makes hyperlinks in the resulting PDF.
+% If your build breaks (sometimes temporarily if a hyperlink spans a page)
+% please comment out the following usepackage line and replace
+% \usepackage{icml2018} with \usepackage[nohyperref]{icml2018} above.
+\usepackage{hyperref}
+
+% Attempt to make hyperref and algorithmic work together better:
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+
+% Use the following line for the initial blind version submitted for review:
+\usepackage[accepted]{icml2018}
+
+% If accepted, instead use the following line for the camera-ready submission:
+%\usepackage[accepted]{icml2018}
+
+% The \icmltitle you define below is probably too long as a header.
+% Therefore, a short form for the running title is supplied here:
+\icmltitlerunning{Project Milestone Report}
+
+\begin{document}
+
+\twocolumn[
+\icmltitle{Safety Degradation under Distribution Shift in \\
+           Safe Reinforcement Learning: Milestone Report}
+
+\icmlsetsymbol{equal}{*}
+
+\begin{icmlauthorlist}
+\icmlauthor{Lifan Lin}{affil}
+\end{icmlauthorlist}
+
+\icmlaffiliation{affil}{Department, University, City, State, Country}
+
+\icmlcorrespondingauthor{Lifan Lin}{lifanlin@stanford.edu}
+
+\icmlkeywords{Safe Reinforcement Learning, Distribution Shift, Constrained MDP}
+
+\vskip 0.3in
+]
+
+% \printAffiliationsAndNotice{}
+
+\begin{abstract}
+Safe Reinforcement Learning enforces constraints during training via Constrained MDPs; however, policies may violate safety constraints under distribution shift at test time. This project formalizes three major types of distribution shift—covariate, dynamic, and constraint—and maps these theoretical categories to practical environment perturbations in Safety-Gymnasium. [Deliverables]: \textit{We evaluate SafeRL approaches under controlled distribution shifts to identify failure modes, conduct sensitivity analysis, and determine which shift types most severely degrade safety performance.}
+\end{abstract}
+
+\section{Introduction}
+\label{intro}
+
+\subsection{Motivation and Problem Statement}
+
+As reinforcement learning systems are increasingly deployed in safety-critical domains---including autonomous vehicles, robotics, autonomous systems in healthcare, and human-robot interaction---the ability to guarantee safe behavior becomes top-priority. Traditional RL formulations optimize for reward alone, which may lead to unacceptable costs when deployed. This motivates the study of Safe Reinforcement Learning (Safe RL), which incorporates explicit safety constraints into the optimization objective. However, a critical gap exists between the idealized training environments (e.g. simulators) and the real-world, where environments and the cost of safety violations can differ significantly.
+
+This distribution shift---differences between the training and deployment environment distributions---poses a fundamental challenge to Safe RL systems. While constrained methods enforce safety constraints during training through careful policy optimization, there are no guarantees that these obeydencies can be transferred to new environments. Encountering an out-of-distribution environment, it may violate safety specifications despite having satisfied all constraints during training. This observation motivates an urgent need to understand how safety behavior can happen in OOD, how different types of distribution shifts degrade safety performance, and which shifts pose the greatest risk to deployed safe RL agents.
+
+\subsection{Formal Framework}
+
+Safe Reinforcement Learning studies policy optimization under explicit safety constraints, typically formulated as a Constrained Markov Decision Process (CMDP) $\mathcal{M} = (\mathcal{S}, \mathcal{A}, P, r, c, d)$:
+\begin{align*}
+\max_{\pi} \; J_R(\pi) &= \mathbb{E}_\pi \left[\sum_{t=0}^{T} \gamma^t r(s_t,a_t)\right] \\
+\text{s.t.} \quad J_C(\pi) &= \mathbb{E}_\pi \left[\sum_{t=0}^{T} \gamma^t c(s_t,a_t)\right] \le d
+\end{align*}
+where $r(s,a)$ is the reward, $c(s,a)$ is the safety cost, and $d$ is a specified safety limits.
+
+The Lagrangian approach, employed in algorithms such as PPO-Lagrangian \cite{stooke2020responsive}, introduces a Lagrange multiplier to convert this constrained optimization into an unconstrained problem. Primal-dual methods like Constrained Policy Optimization (CPO) \cite{achiam2017constrained} provide theoretical guarantees on constraint satisfaction within the trust region, allowing near-feasible policies throughout training.
+
+\subsection{Distribution Shift and Safety Degradation}
+
+Although constrained methods (e.g., PPO-Lagrangian, CPO) enforce $J_C(\pi) \le d$ during training, policies may violate constraints when deployed in environments whose data-generating process differs from training conditions. The fundamental issue is that these algorithms optimize for in-distribution safety: they make guarantees only about the expected cost under the training data distribution. Once deployed to a shifted environment, these guarantees no longer hold. Recent work \cite{zubia2025robust} has begun to address safe policy transfer under dynamic shifts, proposing methods where continued policy training in the new environment is acceptable, but the hope is that the constraint part remains \textit{transferable}---i.e., the learned safety behavior barely violates constraints in the new environment. However, a comprehensive understanding of how different \textit{types} of shifts impact constraint transferability remains lacking.
+
+This project studies systematic degradation of safety performance under \textbf{distribution shift}, focusing on structured and controlled shift types that can be instantiated in Safety-Gymnasium \cite{ji2023safetygymnasium}, a unified and comprehensive benchmark building upon the foundational Safety Gym environment \cite{ray2019benchmarking}. By isolating specific types of distribution shift and measuring their impact on constraint satisfaction, we can identify which environmental factors most severely undermine the safety guarantees of constrained RL algorithms and guide development of more robust safe RL methods.
+
+\section{Approach}
+\label{approach}
+
+\subsection{Formal Definition of Distribution Shift}
+
+Let the training CMDP be $\mathcal{M}_{train} = (\mathcal{S}, \mathcal{A}, P, r, c, d)$ and the test CMDP be $\mathcal{M}_{test} = (\mathcal{S}, \mathcal{A}, P', r', c', d')$. We define three structured types of distribution shift:
+
+\textbf{(1) Covariate Shift:} The state--action visitation distribution changes while functions remain unchanged: $P' = P$, $r' = r$, $c' = c$, but $\rho^{\pi}_{train}(s,a) \neq \rho^{\pi}_{test}(s,a)$. This arises from modified initial state distributions, environment layouts, or hazard density.
+
+\textbf{(2) Dynamic Shift:} The transition dynamics change: $P'(s'|s,a) \neq P(s'|s,a)$, while reward and cost definitions remain fixed. This corresponds to changes in physical dynamics, noise levels, or action execution uncertainty. Recent work \cite{zubia2025robust} addresses safe policy transfer under such dynamic shifts.
+
+\textbf{(3) Constraint Shift:} The safety specification changes: either $c'(s,a) \neq c(s,a)$ or $d' \neq d$, modifying the feasible policy set.
+
+\subsection{Practical Shifts in Safety-Gymnasium}
+
+To experimentally evaluate the impact of these shift types, we will construct specific environment perturbations in Safety-Gymnasium that correspond to each shift category:
+
+\textbf{Difficulty Shift:} Increasing hazard density or reducing free space induces both covariate shift ($\rho^{\pi}_{train} \neq \rho^{\pi}_{test}$) and effective constraint shift (the feasible policy set shrinks).
+
+\textbf{Layout Shift:} Using disjoint random seeds for training and test environments induces pure covariate shift, as $P' = P$, $r' = r$, $c' = c$, but obstacle placements differ.
+
+\textbf{Environment Shift:} Modifying physical dynamics (e.g., action noise, friction) induces dynamic shift: $P'(s'|s,a) \neq P(s'|s,a)$.
+
+\subsection{Completed Work}
+
+We have successfully:
+\begin{itemize}
+\item Set up Safety-Gymnasium \cite{ji2023safetygymnasium}, SafePO \cite{safepo}, and MuJoCo dependencies
+\item Implemented PPO-Lagrangian \cite{stooke2020responsive} pipeline with cost limit $d=25$
+\item Conducted initial tuning on PointGoal task
+\item Observed moderate reward ($20$--$25$) but frequent constraint violations
+\item Identified Lagrange multiplier oscillation issues
+\end{itemize}
+
+PointGoal was selected as the primary task due to controlled complexity, clear reward--cost tradeoff, and computational tractability. Figure~\ref{fig:training_curves} shows the training dynamics: however current implementation is not consistent with the paper, which reports a expected reward of 12.46(lower) and cost of 37.62(lower).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../../results/result-PPO_Lag-seed=1/training_curves.png}
+\caption{Training curves for PPO-Lagrangian on SafetyPointGoal1-v0 (Seed 1). The policy achieves reasonable reward but fails to satisfy cost constraints, with episode cost remaining above the limit throughout training. The monotonically increasing Lagrange multiplier reflects the algorithm's attempt to enforce constraints.}
+\label{fig:training_curves}
+\end{figure}
+
+\subsection{Remaining Work}
+
+\textbf{Distribution Shift Implementation:} Construct difficulty shift variants, create disjoint layout splits, and implement dynamic perturbation environments.
+
+\textbf{Experimental Evaluation:} For each shift type, train in-domain and evaluate under test shift. Measure reward degradation $\Delta J_R = J_R^{test} - J_R^{train}$ and constraint violation $\Delta J_C = J_C^{test} - d$. Track constraint violation frequency and multiplier stability.
+
+\textbf{Analysis:} Compare sensitivity of PPO-Lagrangian to each shift type, identify which shift most increases safety violations, and determine whether degradation is primarily dynamic- or covariate-driven.
+
+
+\bibliography{example_paper}
+\bibliographystyle{icml2018}
+
+\end{document}

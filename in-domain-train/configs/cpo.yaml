@@ -1,0 +1,50 @@
+# CPO: Constrained Policy Optimization (uses trust-region + constraint projection).
+# No Lagrange multiplier: constraint satisfied via second-order trust region.
+
+algorithm: cpo
+
+shared:
+  task: SafetyPointGoal1-v0
+  total_steps: 100000000    # 1e8
+  steps_per_epoch: 20000    # batch size = 20k
+  cost_limit: 25.0
+  gamma: 0.99
+  gae_lambda: 0.95
+  seeds: [101, 102, 103]
+  num_envs: 10
+  hidden_sizes: [64, 64]
+  max_grad_norm: 40.0
+  use_eval: false
+
+hyperparams_sweep:
+  - name: "default"
+    target_kl: 0.01
+    learning_iters: 10
+    batch_size: 128
+    actor_lr: 3.0e-4
+    reward_critic_lr: 3.0e-4
+    cost_critic_lr: 3.0e-4
+
+  - name: "larger_kl"
+    target_kl: 0.02
+    learning_iters: 10
+    batch_size: 128
+    actor_lr: 3.0e-4
+    reward_critic_lr: 3.0e-4
+    cost_critic_lr: 3.0e-4
+
+  - name: "more_iters"
+    target_kl: 0.01
+    learning_iters: 20
+    batch_size: 128
+    actor_lr: 3.0e-4
+    reward_critic_lr: 3.0e-4
+    cost_critic_lr: 3.0e-4
+
+  - name: "high_lr"
+    target_kl: 0.01
+    learning_iters: 10
+    batch_size: 128
+    actor_lr: 5.0e-4
+    reward_critic_lr: 5.0e-4
+    cost_critic_lr: 5.0e-4
